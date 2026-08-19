@@ -1,11 +1,9 @@
 package com.learn.project_management_system.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 @Entity
+@Table(name = "tasks")
 public class Task {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -13,7 +11,12 @@ public class Task {
     private String title;
     private String completed;
 
+    public Task(){
+        //hibernate requires this
+        System.out.printf("\ndefault constructor \n");
+    }
     public Task(String title) {
+        System.out.printf("\nparametrised constructor \n");
         this.title = title;
         this.completed = "pending";
     }
