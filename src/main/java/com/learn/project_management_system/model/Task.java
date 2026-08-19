@@ -1,13 +1,19 @@
 package com.learn.project_management_system.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
 public class Task {
-    private static int idValue = 0;
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Integer id;
     private String title;
     private String completed;
 
     public Task(String title) {
-        this.id = idValue++;
         this.title = title;
         this.completed = "pending";
     }
