@@ -9,16 +9,14 @@ public class Task {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Integer id;
     private String title;
-    private String completed;
+    private String status;
 
     public Task(){
         //hibernate requires this
-        System.out.printf("\ndefault constructor \n");
     }
     public Task(String title) {
-        System.out.printf("\nparametrised constructor \n");
         this.title = title;
-        this.completed = "pending";
+        this.status = "pending";
     }
 
     public Integer getId() {
@@ -37,11 +35,11 @@ public class Task {
         this.title = title;
     }
 
-    public String getCompleted() {
-        return completed;
+    public String getStatus() {
+        return status;
     }
 
-    public void setCompleted(String completed) {
-        this.completed = completed;
+    public void setStatus(String completed) {
+        this.status = status;
     }
 }
