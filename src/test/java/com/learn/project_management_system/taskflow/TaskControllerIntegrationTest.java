@@ -1,0 +1,93 @@
+package com.learn.project_management_system.taskflow;
+
+import com.learn.project_management_system.ProjectManagementSystemApplication;
+import com.learn.project_management_system.model.Task;
+import com.learn.project_management_system.repository.TaskRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.test.web.reactive.server.WebTestClient;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        classes = ProjectManagementSystemApplication.class
+)
+@AutoConfigureWebTestClient
+public class TaskControllerIntegrationTest {
+
+    private WebTestClient webTestClient;
+    private TaskRepository taskRepository;
+
+    @Autowired
+    public TaskControllerIntegrationTest(WebTestClient webTestClient, TaskRepository taskRepository) {
+        this.webTestClient = webTestClient;
+        this.taskRepository = taskRepository;
+    }
+
+    @Test
+    void shouldAddTask(){
+        Map<String, String> requestBody = new HashMap<>();
+        requestBody.put("title", "testing");
+
+        Task responseBody = webTestClient.post()
+                .uri("/api/v1/task/add")
+                .bodyValue(requestBody)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(Task.class)
+                .returnResult()
+                .getResponseBody();
+
+        assertThat(responseBody.getTitle()).isEqualTo(requestBody.get("title"));
+
+        Task storedTask = taskRepository.findById(responseBody.getId()).orElse(null);
+
+        assertThat(storedTask).isNotNull();
+        assertThat(storedTask.getId()).isEqualTo(responseBody.getId());
+        assertThat(storedTask.getTitle()).isEqualTo(responseBody.getTitle());
+        assertThat(storedTask.getStatus()).isEqualTo(responseBody.getStatus());
+
+
+    }
+
+    @Test
+    void shouldGetAllTasks(){
+        taskRepository.deleteAll();
+        String[] titleList = {"run", "walk", "sleep"};
+        List<Task> storedTasks = new ArrayList<>();
+        for(String title : titleList){
+            storedTasks.add(taskRepository.save(new Task(title)));
+        }
+
+        List<Task> responseBody =  webTestClient.get()
+                .uri("/api/v1/task/")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBodyList(Task.class)
+                .returnResult()
+                .getResponseBody();
+
+        Map<Integer, Task> retrievedTasks = new HashMap<>();
+        for(Task task : responseBody){
+            retrievedTasks.put(task.getId(), task);
+        }
+
+        for(Task storedTask : storedTasks){
+            Task retrievedTask = retrievedTasks.get(storedTask.getId());
+            assertThat(retrievedTask).isNotNull();
+            assertThat(storedTask.getId()).isEqualTo(retrievedTask.getId());
+            assertThat(storedTask.getTitle()).isEqualTo(retrievedTask.getTitle());
+            assertThat(storedTask.getStatus()).isEqualTo(retrievedTask.getStatus());
+
+        }
+    }
+
+}
