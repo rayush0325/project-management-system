@@ -2,7 +2,6 @@ package com.learn.project_management_system.service;
 
 import com.learn.project_management_system.model.Task;
 import com.learn.project_management_system.repository.TaskRepository;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,4 +25,10 @@ public class TaskService {
     public List<Task> getAllTasks() {
         return taskRepository.findAll();
     }
+
+    public Task getTask(Integer id) {
+        return  taskRepository.findById(id).orElse(null);
+    }
+
+
 }

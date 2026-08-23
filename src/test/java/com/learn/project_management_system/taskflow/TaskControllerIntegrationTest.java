@@ -3,6 +3,7 @@ package com.learn.project_management_system.taskflow;
 import com.learn.project_management_system.ProjectManagementSystemApplication;
 import com.learn.project_management_system.model.Task;
 import com.learn.project_management_system.repository.TaskRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,6 +33,12 @@ public class TaskControllerIntegrationTest {
         this.taskRepository = taskRepository;
     }
 
+    @BeforeEach
+    public void emptyRepository(){
+        taskRepository.deleteAll();
+    }
+
+
     @Test
     void shouldAddTask(){
         Map<String, String> requestBody = new HashMap<>();
@@ -60,7 +67,6 @@ public class TaskControllerIntegrationTest {
 
     @Test
     void shouldGetAllTasks(){
-        taskRepository.deleteAll();
         String[] titleList = {"run", "walk", "sleep"};
         List<Task> storedTasks = new ArrayList<>();
         for(String title : titleList){
@@ -88,6 +94,23 @@ public class TaskControllerIntegrationTest {
             assertThat(storedTask.getStatus()).isEqualTo(retrievedTask.getStatus());
 
         }
+    }
+
+    @Test
+    void shouldGetTaskById(){
+        Task storedTask = taskRepository.save(new Task("testing"));
+
+        Task responseBody =  webTestClient.get()
+                .uri(String.format("/api/v1/task/%d", storedTask.getId()))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(Task.class)
+                .returnResult()
+                .getResponseBody();
+
+        assertThat(responseBody).isNotNull();
+        assertThat(responseBody.getTitle()).isEqualTo(storedTask.getTitle());
+
     }
 
 }
