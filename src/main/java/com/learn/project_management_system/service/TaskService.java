@@ -31,4 +31,14 @@ public class TaskService {
     }
 
 
+    public Task updateTask(Integer id, Map<String, String> updateRequest) {
+        Task storedTask = taskRepository.findById(id).orElse(null);
+        if(updateRequest.containsKey("title")){
+            storedTask.setTitle(updateRequest.get("title"));
+        }
+        if(updateRequest.containsKey("status")){
+            storedTask.setStatus(updateRequest.get("status"));
+        }
+        return taskRepository.save(storedTask);
+    }
 }

@@ -113,4 +113,22 @@ public class TaskControllerIntegrationTest {
 
     }
 
+    @Test
+    void shouldUpdateTask(){
+        Task storedTask = taskRepository.save(new Task("testing"));
+        Map<String, String> updateRequest = Map.of("title", "integration testing", "status" , "completed");
+
+        Task responseBody = webTestClient.put()
+                .uri(String.format("/api/v1/task/%d", storedTask.getId()))
+                .bodyValue(updateRequest)
+                .exchange()
+                .expectBody(Task.class)
+                .returnResult()
+                .getResponseBody();
+
+        assertThat(responseBody.getId()).isEqualTo(storedTask.getId());
+        assertThat(responseBody.getTitle()).isEqualTo(updateRequest.get("title"));
+        assertThat(responseBody.getStatus()).isEqualTo(updateRequest.get("status"));
+    }
+
 }

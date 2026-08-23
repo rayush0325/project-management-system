@@ -32,5 +32,8 @@ public class TaskController {
     public Task getTask(@PathVariable Integer id){
         return taskService.getTask(id);
     }
-
+    @PutMapping("/{id}")
+    public Task updateTask(@PathVariable Integer id, @RequestBody Map<String, String> updateRequest){
+        return taskService.updateTask(id, updateRequest);
+    }
 }
