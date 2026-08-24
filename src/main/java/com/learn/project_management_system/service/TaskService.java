@@ -3,10 +3,13 @@ package com.learn.project_management_system.service;
 import com.learn.project_management_system.model.Task;
 import com.learn.project_management_system.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class TaskService {
@@ -26,25 +29,37 @@ public class TaskService {
         return taskRepository.findAll();
     }
 
-    public Task getTask(Integer id) {
-        return  taskRepository.findById(id).orElse(null);
+    public ResponseEntity<?> getTask(Integer id) {
+        Optional<Task> optional =  taskRepository.findById(id);
+        if(optional.isEmpty()){
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>(optional.get(), HttpStatus.OK);
     }
 
 
-    public Task updateTask(Integer id, Map<String, String> updateRequest) {
-        Task storedTask = taskRepository.findById(id).orElse(null);
+    public ResponseEntity<?> updateTask(Integer id, Map<String, String> updateRequest) {
+        Optional<Task> optional = taskRepository.findById(id);
+        if(optional.isEmpty()){
+            return  new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        Task storedTask = optional.get();
         if(updateRequest.containsKey("title")){
             storedTask.setTitle(updateRequest.get("title"));
         }
         if(updateRequest.containsKey("status")){
             storedTask.setStatus(updateRequest.get("status"));
         }
-        return taskRepository.save(storedTask);
+        return new ResponseEntity<>(taskRepository.save(storedTask), HttpStatus.OK);
     }
 
-    public Task deleteTask(Integer id) {
-        Task deletedtask = taskRepository.findById(id).orElse(null);
+    public ResponseEntity<?> deleteTask(Integer id) {
+        Optional<Task> optional = taskRepository.findById(id);
+        if(optional.isEmpty()){
+            return  new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        Task deletedtask = optional.get();
         taskRepository.deleteById(id);
-        return deletedtask;
+        return new ResponseEntity<>(deletedtask, HttpStatus.OK);
     }
 }

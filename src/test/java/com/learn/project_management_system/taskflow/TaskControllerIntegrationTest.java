@@ -111,6 +111,12 @@ public class TaskControllerIntegrationTest {
         assertThat(responseBody).isNotNull();
         assertThat(responseBody.getTitle()).isEqualTo(storedTask.getTitle());
 
+        webTestClient.get()
+                .uri(String.format("/api/v1/task/%d", storedTask.getId() + 1))
+                .exchange()
+                .expectStatus().isNotFound();
+
+
     }
 
     @Test
@@ -129,11 +135,22 @@ public class TaskControllerIntegrationTest {
         assertThat(responseBody.getId()).isEqualTo(storedTask.getId());
         assertThat(responseBody.getTitle()).isEqualTo(updateRequest.get("title"));
         assertThat(responseBody.getStatus()).isEqualTo(updateRequest.get("status"));
+
+        webTestClient.put()
+                .uri(String.format("/api/v1/task/%d", storedTask.getId() + 1))
+                .bodyValue(updateRequest)
+                .exchange()
+                .expectStatus().isNotFound();
     }
 
     @Test
     void shouldDeleteTask(){
         Task storedTask = taskRepository.save(new Task("testing"));
+
+        webTestClient.delete()
+                .uri(String.format("/api/v1/task/%d",storedTask.getId() + 1))
+                .exchange()
+                .expectStatus().isNotFound();
 
         Task deletedtask = webTestClient.delete()
                 .uri(String.format("/api/v1/task/%d",storedTask.getId()))
@@ -147,6 +164,8 @@ public class TaskControllerIntegrationTest {
 
         Task task = taskRepository.findById(deletedtask.getId()).orElse(null);
         assertThat(task).isNull();
+
+
     }
 
 }

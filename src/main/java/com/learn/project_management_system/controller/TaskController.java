@@ -3,6 +3,7 @@ package com.learn.project_management_system.controller;
 import com.learn.project_management_system.model.Task;
 import com.learn.project_management_system.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,16 +30,17 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public Task getTask(@PathVariable Integer id){
+    public ResponseEntity<?> getTask(@PathVariable Integer id){
         return taskService.getTask(id);
     }
+
     @PutMapping("/{id}")
-    public Task updateTask(@PathVariable Integer id, @RequestBody Map<String, String> updateRequest){
+    public ResponseEntity<?> updateTask(@PathVariable Integer id, @RequestBody Map<String, String> updateRequest){
         return taskService.updateTask(id, updateRequest);
     }
 
     @DeleteMapping("/{id}")
-    public Task deleteTask(@PathVariable Integer id){
+    public ResponseEntity<?> deleteTask(@PathVariable Integer id){
         return taskService.deleteTask(id);
     }
 }
