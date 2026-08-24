@@ -36,4 +36,9 @@ public class TaskController {
     public Task updateTask(@PathVariable Integer id, @RequestBody Map<String, String> updateRequest){
         return taskService.updateTask(id, updateRequest);
     }
+
+    @DeleteMapping("/{id}")
+    public Task deleteTask(@PathVariable Integer id){
+        return taskService.deleteTask(id);
+    }
 }

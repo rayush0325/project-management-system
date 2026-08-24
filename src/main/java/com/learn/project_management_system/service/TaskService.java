@@ -41,4 +41,10 @@ public class TaskService {
         }
         return taskRepository.save(storedTask);
     }
+
+    public Task deleteTask(Integer id) {
+        Task deletedtask = taskRepository.findById(id).orElse(null);
+        taskRepository.deleteById(id);
+        return deletedtask;
+    }
 }

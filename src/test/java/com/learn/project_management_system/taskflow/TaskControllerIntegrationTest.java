@@ -131,4 +131,22 @@ public class TaskControllerIntegrationTest {
         assertThat(responseBody.getStatus()).isEqualTo(updateRequest.get("status"));
     }
 
+    @Test
+    void shouldDeleteTask(){
+        Task storedTask = taskRepository.save(new Task("testing"));
+
+        Task deletedtask = webTestClient.delete()
+                .uri(String.format("/api/v1/task/%d",storedTask.getId()))
+                .exchange()
+                .expectBody(Task.class)
+                .returnResult()
+                .getResponseBody();
+
+        assertThat(deletedtask.getTitle()).isEqualTo(storedTask.getTitle());
+        assertThat(deletedtask.getStatus()).isEqualTo(storedTask.getStatus());
+
+        Task task = taskRepository.findById(deletedtask.getId()).orElse(null);
+        assertThat(task).isNull();
+    }
+
 }
