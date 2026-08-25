@@ -1,5 +1,6 @@
 package com.learn.project_management_system.service;
 
+import com.learn.project_management_system.dto.CreateTaskRequest;
 import com.learn.project_management_system.model.Task;
 import com.learn.project_management_system.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,8 +22,8 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public Task addTask(Map<String, String> requestBody) {
-        return taskRepository.save(new Task(requestBody.get("title")));
+    public Task addTask(CreateTaskRequest createTaskRequest) {
+        return taskRepository.save(new Task(createTaskRequest.getTitle()));
     }
 
     public List<Task> getAllTasks() {
