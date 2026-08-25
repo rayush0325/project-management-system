@@ -1,7 +1,9 @@
 package com.learn.project_management_system.controller;
 
+import com.learn.project_management_system.dto.CreateTaskRequest;
 import com.learn.project_management_system.model.Task;
 import com.learn.project_management_system.service.TaskService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,8 +27,8 @@ public class TaskController {
     }
 
     @PostMapping("/add")
-    public Task addTask(@RequestBody Map<String, String> addRequest){
-        return taskService.addTask(addRequest);
+    public Task addTask(@Valid @RequestBody CreateTaskRequest createTaskRequest){
+        return taskService.addTask(createTaskRequest);
     }
 
     @GetMapping("/{id}")
